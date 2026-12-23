@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 356" width="880" height="356" role="img" aria-label="think-trim waste breakdown chart">
+  <rect x="0" y="0" width="880" height="356" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="28" y="34" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="16" font-weight="700">think-trim · reasoning token breakdown</text>
+  <text x="28" y="54" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">6 trace(s) · 2,145 thinking tokens · 57.1% waste · rec num_predict p75=536 / p90=629</text>
+  <rect x="582" y="26" width="10" height="10" rx="2" fill="#3fb950"/>
+  <text x="597" y="35" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11">useful</text>
+  <rect x="650" y="26" width="10" height="10" rx="2" fill="#d29922"/>
+  <text x="665" y="35" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11">hedge</text>
+  <rect x="718" y="26" width="10" height="10" rx="2" fill="#f85149"/>
+  <text x="733" y="35" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11">loop</text>
+  <rect x="786" y="26" width="10" height="10" rx="2" fill="#6e7681"/>
+  <text x="801" y="35" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11">tail</text>
+  <text x="28" y="97" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="700">ALL TRACES (total)</text>
+  <rect x="238" y="84" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="84" width="184" height="18" fill="#3fb950"/>
+  <rect x="422" y="84" width="130" height="18" fill="#d29922"/>
+  <rect x="552" y="84" width="56" height="18" fill="#f85149"/>
+  <rect x="608" y="84" width="60" height="18" fill="#6e7681"/>
+  <rect x="238" y="84" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="97" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 57.1% waste · 2,145 tok</text>
+  <line x1="28" y1="116" x2="852" y2="116" stroke="#30363d" stroke-width="1"/>
+  <text x="28" y="143" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">hedge_regex_email</text>
+  <rect x="238" y="130" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="130" width="113" height="18" fill="#3fb950"/>
+  <rect x="351" y="130" width="317" height="18" fill="#d29922"/>
+  <rect x="238" y="130" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="143" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 73.8% waste ·   416 tok</text>
+  <text x="28" y="173" fill="#ff7b72" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">truncated_dp_kna... [TRUNC]</text>
+  <rect x="238" y="160" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="160" width="154" height="18" fill="#3fb950"/>
+  <rect x="392" y="160" width="201" height="18" fill="#d29922"/>
+  <rect x="593" y="160" width="75" height="18" fill="#f85149"/>
+  <rect x="238" y="160" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="173" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 64.2% waste ·   640 tok</text>
+  <text x="28" y="203" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">tail_rate_limiter</text>
+  <rect x="238" y="190" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="190" width="156" height="18" fill="#3fb950"/>
+  <rect x="394" y="190" width="274" height="18" fill="#6e7681"/>
+  <rect x="238" y="190" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="203" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 63.8% waste ·   428 tok</text>
+  <text x="28" y="233" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">loop_sql_join</text>
+  <rect x="238" y="220" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="220" width="233" height="18" fill="#3fb950"/>
+  <rect x="471" y="220" width="197" height="18" fill="#f85149"/>
+  <rect x="238" y="220" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="233" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 45.8% waste ·   360 tok</text>
+  <text x="28" y="263" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">mixed_json_parser</text>
+  <rect x="238" y="250" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="250" width="266" height="18" fill="#3fb950"/>
+  <rect x="504" y="250" width="102" height="18" fill="#d29922"/>
+  <rect x="606" y="250" width="62" height="18" fill="#6e7681"/>
+  <rect x="238" y="250" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="263" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 38.1% waste ·   181 tok</text>
+  <text x="28" y="293" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">clean_fibonacci</text>
+  <rect x="238" y="280" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="280" width="430" height="18" fill="#3fb950"/>
+  <rect x="238" y="280" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="293" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11">  0.0% waste ·   120 tok</text>
+  <text x="28" y="342" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">Generated locally by think-trim · zero dependencies · sorted by waste % descending</text>
+</svg>

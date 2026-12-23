@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>think-trim report</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-alt: #1c2128;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --useful: #3fb950;
+      --hedge: #d29922;
+      --loop: #f85149;
+      --tail: #6e7681;
+      --accent: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 60px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -0.02em; }
+    h2 { margin: 28px 0 12px; font-size: 16px; color: var(--text); }
+    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 22px; font-weight: 700; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .chart-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    .chart-box svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 12px 0 16px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .trace-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .trace-card summary {
+      cursor: pointer;
+      padding: 12px 16px;
+      list-style: none;
+      background: var(--panel-alt);
+    }
+    .trace-card summary::-webkit-details-marker { display: none; }
+    .trace-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .trace-id { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+    .trace-model { color: var(--muted); font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .trace-waste { margin-left: auto; font-size: 12.5px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .trace-sub { font-size: 11.5px; color: var(--muted); margin-top: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .mini-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--bg);
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .badge-trunc { background: #3d1d20; color: #ff7b72; }
+    .badge-pass { background: #15321e; color: #56d364; }
+    .badge-fail { background: #3d1d20; color: #ff7b72; }
+    .trace-body { padding: 14px 16px; border-top: 1px solid var(--border); }
+    .step {
+      border-left: 4px solid var(--border);
+      border-radius: 0 6px 6px 0;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .step-useful { border-left-color: var(--useful); background: rgba(63, 185, 80, 0.07); }
+    .step-hedge { border-left-color: var(--hedge); background: rgba(210, 153, 34, 0.09); }
+    .step-loop { border-left-color: var(--loop); background: rgba(248, 81, 73, 0.11); }
+    .step-tail { border-left-color: var(--tail); background: rgba(110, 118, 129, 0.10); }
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .step-idx { color: var(--muted); }
+    .step-tok { color: var(--muted); }
+    .step-reason { color: var(--muted); font-style: italic; }
+    .pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .pill-useful { background: rgba(63, 185, 80, 0.22); color: #56d364; }
+    .pill-hedge { background: rgba(210, 153, 34, 0.25); color: #e3b341; }
+    .pill-loop { background: rgba(248, 81, 73, 0.25); color: #ff7b72; }
+    .pill-tail { background: rgba(110, 118, 129, 0.30); color: #b1bac4; }
+    .step-text {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .conv-line {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 12px 0;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .conv-line::before, .conv-line::after {
+      content: "";
+      flex: 1;
+      border-bottom: 1px dashed var(--accent);
+    }
+    .conv-line span { padding: 0 10px; }
+    .answer-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .answer-label { color: var(--muted); font-size: 11px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .answer-text { white-space: pre-wrap; word-break: break-word; }
+    .answer-empty { color: var(--muted); }
+    .muted { color: var(--muted); }
+    footer { margin-top: 32px; font-size: 11.5px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>think-trim report</h1>
+    <div class="subtitle">100% local reasoning-trace waste analysis · zero external dependencies</div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Traces</div>
+        <div class="kpi-value">6</div>
+        <div class="kpi-sub">1 truncated</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Thinking Tokens</div>
+        <div class="kpi-value">2,145</div>
+        <div class="kpi-sub">avg 358 / trace</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Overall Waste</div>
+        <div class="kpi-value">57.1%</div>
+        <div class="kpi-sub">1,225 wasted tokens</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Rec num_predict (p75)</div>
+        <div class="kpi-value">536</div>
+        <div class="kpi-sub">p50=392 · p90=629 (buf +64)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Est. Savings (p75)</div>
+        <div class="kpi-value">4.3%</div>
+        <div class="kpi-sub">p50=20.3% · p90=0.5%</div>
+      </div>
+    </div>
+
+    <div class="chart-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 356" width="880" height="356" role="img" aria-label="think-trim waste breakdown chart">
+  <rect x="0" y="0" width="880" height="356" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="28" y="34" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="16" font-weight="700">think-trim · reasoning token breakdown</text>
+  <text x="28" y="54" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5">6 trace(s) · 2,145 thinking tokens · 57.1% waste · rec num_predict p75=536 / p90=629</text>
+  <rect x="582" y="26" width="10" height="10" rx="2" fill="#3fb950"/>
+  <text x="597" y="35" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11">useful</text>
+  <rect x="650" y="26" width="10" height="10" rx="2" fill="#d29922"/>
+  <text x="665" y="35" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11">hedge</text>
+  <rect x="718" y="26" width="10" height="10" rx="2" fill="#f85149"/>
+  <text x="733" y="35" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11">loop</text>
+  <rect x="786" y="26" width="10" height="10" rx="2" fill="#6e7681"/>
+  <text x="801" y="35" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11">tail</text>
+  <text x="28" y="97" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="700">ALL TRACES (total)</text>
+  <rect x="238" y="84" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="84" width="184" height="18" fill="#3fb950"/>
+  <rect x="422" y="84" width="130" height="18" fill="#d29922"/>
+  <rect x="552" y="84" width="56" height="18" fill="#f85149"/>
+  <rect x="608" y="84" width="60" height="18" fill="#6e7681"/>
+  <rect x="238" y="84" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="97" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 57.1% waste · 2,145 tok</text>
+  <line x1="28" y1="116" x2="852" y2="116" stroke="#30363d" stroke-width="1"/>
+  <text x="28" y="143" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">hedge_regex_email</text>
+  <rect x="238" y="130" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="130" width="113" height="18" fill="#3fb950"/>
+  <rect x="351" y="130" width="317" height="18" fill="#d29922"/>
+  <rect x="238" y="130" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="143" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 73.8% waste ·   416 tok</text>
+  <text x="28" y="173" fill="#ff7b72" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">truncated_dp_kna... [TRUNC]</text>
+  <rect x="238" y="160" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="160" width="154" height="18" fill="#3fb950"/>
+  <rect x="392" y="160" width="201" height="18" fill="#d29922"/>
+  <rect x="593" y="160" width="75" height="18" fill="#f85149"/>
+  <rect x="238" y="160" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="173" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 64.2% waste ·   640 tok</text>
+  <text x="28" y="203" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">tail_rate_limiter</text>
+  <rect x="238" y="190" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="190" width="156" height="18" fill="#3fb950"/>
+  <rect x="394" y="190" width="274" height="18" fill="#6e7681"/>
+  <rect x="238" y="190" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="203" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 63.8% waste ·   428 tok</text>
+  <text x="28" y="233" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">loop_sql_join</text>
+  <rect x="238" y="220" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="220" width="233" height="18" fill="#3fb950"/>
+  <rect x="471" y="220" width="197" height="18" fill="#f85149"/>
+  <rect x="238" y="220" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="233" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 45.8% waste ·   360 tok</text>
+  <text x="28" y="263" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">mixed_json_parser</text>
+  <rect x="238" y="250" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="250" width="266" height="18" fill="#3fb950"/>
+  <rect x="504" y="250" width="102" height="18" fill="#d29922"/>
+  <rect x="606" y="250" width="62" height="18" fill="#6e7681"/>
+  <rect x="238" y="250" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="263" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11"> 38.1% waste ·   181 tok</text>
+  <text x="28" y="293" fill="#e6edf3" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="400">clean_fibonacci</text>
+  <rect x="238" y="280" width="430" height="18" rx="4" fill="#161b22"/>
+  <rect x="238" y="280" width="430" height="18" fill="#3fb950"/>
+  <rect x="238" y="280" width="430" height="18" rx="4" fill="none" stroke="#30363d" stroke-width="0.75"/>
+  <text x="684" y="293" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="11">  0.0% waste ·   120 tok</text>
+  <text x="28" y="342" fill="#8b949e" font-family="-apple-system, BlinkMacSystemFont, 'SF Mono', Menlo, Consolas, monospace" font-size="10.5">Generated locally by think-trim · zero dependencies · sorted by waste % descending</text>
+</svg></div>
+
+    <h2>Trace timelines (worst offenders first)</h2>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--useful)"></i>Useful (new reasoning)</span>
+      <span><i class="dot" style="background:var(--hedge)"></i>Hedge (filler / backtracking)</span>
+      <span><i class="dot" style="background:var(--loop)"></i>Loop (repeated step)</span>
+      <span><i class="dot" style="background:var(--tail)"></i>Tail (post-convergence)</span>
+    </div>
+
+    <details class="trace-card" open>  <summary>    <div class="trace-title-row">      <span class="trace-id">hedge_regex_email</span>      <span class="trace-model">qwen3:14b</span>      <span class="badge badge-pass">PASS</span>      <span class="trace-waste">73.8% waste (307/416 tok)</span>    </div>    <div class="mini-bar"><span style="width:26.20%;background:#3fb950"></span><span style="width:73.80%;background:#d29922"></span><span style="width:0.00%;background:#f85149"></span><span style="width:0.00%;background:#6e7681"></span></div>    <div class="trace-sub">      Useful 109 · Hedge 307 · Loop 0 · Tail 0 ·       Convergence: step 10 (416 tok) · Token source: eval_count    </div>  </summary>  <div class="trace-body"><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#1</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">39 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">The user wants a simple, pragmatic regex to validate standard email addresses without full RFC 5322 complexity.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#2</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">39 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">Basic structure is local-part, an @ symbol, domain labels separated by dots, and a TLD of at least two letters.</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#3</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">45 tok</span>    <span class="step-reason">hedge marker &#x27;let me double check&#x27;</span>  </div>  <pre class="step-text">Wait, what about plus-addressing like user+tag@example.com? Let me double check whether + should be included in the local part.</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#4</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">41 tok</span>    <span class="step-reason">hedge marker &#x27;hmm&#x27;</span>  </div>  <pre class="step-text">Hmm, actually most practical validators allow plus signs, dots, underscores, percent, and hyphens in the local part.</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#5</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">42 tok</span>    <span class="step-reason">hedge marker &#x27;hold on&#x27;</span>  </div>  <pre class="step-text">Hold on, what if someone writes consecutive dots like a..b@example.com? Should I reject that with a negative lookahead?</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#6</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">52 tok</span>    <span class="step-reason">hedge marker &#x27;on second thought&#x27;</span>  </div>  <pre class="step-text">On second thought, negative lookahead complicates a pragmatic regex, so let me think again about whether the user asked for strict RFC compliance.</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#7</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">42 tok</span>    <span class="step-reason">hedge marker &#x27;wait a second&#x27;</span>  </div>  <pre class="step-text">Wait a second, let me verify the TLD length too. Could a TLD be longer than 6 characters like .museum or .technology?</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#8</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">43 tok</span>    <span class="step-reason">hedge marker &#x27;let me make sure&#x27;</span>  </div>  <pre class="step-text">Let me make sure I am not capping the TLD at 6 chars; using {2,} is safer. Actually, is that right for punycode domains?</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#9</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">42 tok</span>    <span class="step-reason">hedge marker &#x27;just to be sure&#x27;</span>  </div>  <pre class="step-text">Just to be sure, let me re-check the anchor characters ^ and $ so partial matches inside longer strings are rejected.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#10</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">31 tok</span>    <span class="step-reason">converged on final answer</span>  </div>  <pre class="step-text">In conclusion, the final answer is `^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$`.</pre></div><div class="conv-line"><span>CONVERGED HERE · step 10 · 416 tokens spent</span></div><div class="answer-box"><div class="answer-label">Final answer preview (74 est. tok)</div><div class="answer-text">For pragmatic email validation, use: ```regex ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ``` It supports plus-addressing, hyphens, and modern TLDs (`{2,}`), and avoids overly brittle RFC 5322 complexity.</div></div></div></details>
+<details class="trace-card" open>  <summary>    <div class="trace-title-row">      <span class="trace-id">truncated_dp_knapsack</span>      <span class="trace-model">deepseek-r1:8b</span>      <span class="badge badge-trunc">TRUNCATED</span><span class="badge badge-fail">FAIL</span>      <span class="trace-waste">64.2% waste (411/640 tok)</span>    </div>    <div class="mini-bar"><span style="width:35.78%;background:#3fb950"></span><span style="width:46.72%;background:#d29922"></span><span style="width:17.50%;background:#f85149"></span><span style="width:0.00%;background:#6e7681"></span></div>    <div class="trace-sub">      Useful 229 · Hedge 299 · Loop 112 · Tail 0 ·       Convergence: did not converge · Token source: eval_count    </div>  </summary>  <div class="trace-body"><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#1</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">24 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">We have 0/1 knapsack with 5 items and capacity W = 12.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#2</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">44 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">Each item has a weight and a value, and we want the maximum total value without exceeding capacity 12.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#3</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">49 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">Standard dynamic programming builds a table dp[w] representing the best value achievable with capacity at most w.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#4</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">48 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">For 0/1 knapsack, we must iterate capacity w downward from 12 to weight[i] so each item is used at most once.</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#5</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">46 tok</span>    <span class="step-reason">hedge marker &#x27;let me double check&#x27;</span>  </div>  <pre class="step-text">Wait, let me double check whether downward iteration prevents reusing the same item twice in the 1D array.</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#6</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">65 tok</span>    <span class="step-reason">hedge marker &#x27;hmm&#x27;</span>  </div>  <pre class="step-text">Hmm, if we iterate upward from weight[i] to 12, then dp[w - weight[i]] was already updated on the current row, which gives unbounded knapsack instead.</pre></div><div class="step step-loop">  <div class="step-head">    <span class="step-idx">#7</span>    <span class="pill pill-loop">Loop</span>    <span class="step-tok">49 tok</span>    <span class="step-reason">100% token overlap with step 4</span>  </div>  <pre class="step-text">So for 0/1 knapsack, we must iterate capacity w downward from 12 to weight[i] so each item is used at most once.</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#8</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">48 tok</span>    <span class="step-reason">hedge marker &#x27;hold on&#x27;</span>  </div>  <pre class="step-text">Actually, hold on, let me trace item 1 (w=4, v=6) and item 2 (w=5, v=7) manually from scratch just to be sure.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#9</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">27 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">Starting from dp = [0]*13, after item 1 we have dp[4..12] = 6.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#10</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">37 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">After item 2 (w=5, v=7), dp[9..12] becomes 13, dp[5..8] becomes 7, and dp[4] stays 6.</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#11</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">51 tok</span>    <span class="step-reason">hedge marker &#x27;wait a second&#x27;</span>  </div>  <pre class="step-text">Wait a second, let me re-check dp[5] after item 2: max(dp[5]=6, dp[0]+7=7) = 7. And dp[9] = max(6, dp[4]+7=13) = 13.</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#12</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">61 tok</span>    <span class="step-reason">hedge marker &#x27;let me verify&#x27;</span>  </div>  <pre class="step-text">Now item 3 (w=3, v=5): wait, did I copy the right values for item 1 and item 2? Let me verify item 1 (w=4, v=6) and item 2 (w=5, v=7) again.</pre></div><div class="step step-loop">  <div class="step-head">    <span class="step-idx">#13</span>    <span class="pill pill-loop">Loop</span>    <span class="step-tok">63 tok</span>    <span class="step-reason">100% repeated 3-gram overlap with step 6</span>  </div>  <pre class="step-text">If we iterate upward from weight[i] to 12, then dp[w - weight[i]] was already updated on the current row, which gives unbounded knapsack instead.</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#14</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">28 tok</span>    <span class="step-reason">hedge marker &#x27;let me double check&#x27;</span>  </div>  <pre class="step-text">Let me double check item 3 again before moving to item 4, because</pre></div><div class="answer-box answer-empty">Final answer: <em>(empty)</em></div></div></details>
+<details class="trace-card" open>  <summary>    <div class="trace-title-row">      <span class="trace-id">tail_rate_limiter</span>      <span class="trace-model">qwen3:8b</span>      <span class="badge badge-pass">PASS</span>      <span class="trace-waste">63.8% waste (273/428 tok)</span>    </div>    <div class="mini-bar"><span style="width:36.21%;background:#3fb950"></span><span style="width:0.00%;background:#d29922"></span><span style="width:0.00%;background:#f85149"></span><span style="width:63.79%;background:#6e7681"></span></div>    <div class="trace-sub">      Useful 155 · Hedge 0 · Loop 0 · Tail 273 ·       Convergence: step 4 (155 tok) · Token source: eval_count    </div>  </summary>  <div class="trace-body"><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#1</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">38 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">We need an in-memory API rate limiter that allows bursts up to 20 requests and sustains 10 requests per second.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#2</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">33 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">A token bucket directly matches these semantics: capacity = 20 tokens, refill_rate = 10 tokens/sec.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#3</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">41 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">On each request, add elapsed * refill_rate capped at capacity, then subtract 1 if tokens &gt;= 1, else reject with HTTP 429.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#4</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">43 tok</span>    <span class="step-reason">converged on final answer</span>  </div>  <pre class="step-text">Therefore the answer is a token bucket with capacity 20 and refill rate 10 requests per second, returning HTTP 429 when empty.</pre></div><div class="conv-line"><span>CONVERGED HERE · step 4 · 155 tokens spent</span></div><div class="step step-tail">  <div class="step-head">    <span class="step-idx">#5</span>    <span class="pill pill-tail">Tail</span>    <span class="step-tok">31 tok</span>    <span class="step-reason">post-convergence tail (after step 4)</span>  </div>  <pre class="step-text">That completely covers both the burst requirement and the sustained throughput requirement.</pre></div><div class="step step-tail">  <div class="step-head">    <span class="step-idx">#6</span>    <span class="pill pill-tail">Tail</span>    <span class="step-tok">38 tok</span>    <span class="step-reason">post-convergence tail (after step 4)</span>  </div>  <pre class="step-text">I should also mention using a monotonic clock like time.monotonic() so wall-clock jumps do not break refilling.</pre></div><div class="step step-tail">  <div class="step-head">    <span class="step-idx">#7</span>    <span class="pill pill-tail">Tail</span>    <span class="step-tok">24 tok</span>    <span class="step-reason">post-convergence tail (after step 4)</span>  </div>  <pre class="step-text">Everything looks super clean and accurate for a single-process service.</pre></div><div class="step step-tail">  <div class="step-head">    <span class="step-idx">#8</span>    <span class="pill pill-tail">Tail</span>    <span class="step-tok">49 tok</span>    <span class="step-reason">post-convergence re-check (after step 4)</span>  </div>  <pre class="step-text">Let me quickly double check the math: 10 tokens per second means one token every 100 milliseconds, and capacity 20 allows an instant burst of 20.</pre></div><div class="step step-tail">  <div class="step-head">    <span class="step-idx">#9</span>    <span class="pill pill-tail">Tail</span>    <span class="step-tok">33 tok</span>    <span class="step-reason">post-convergence tail (after step 4)</span>  </div>  <pre class="step-text">Yes, returning HTTP 429 Too Many Requests is the standard response code for rate-limited clients.</pre></div><div class="step step-tail">  <div class="step-head">    <span class="step-idx">#10</span>    <span class="pill pill-tail">Tail</span>    <span class="step-tok">31 tok</span>    <span class="step-reason">post-convergence tail (after step 4)</span>  </div>  <pre class="step-text">I will format the explanation concisely with the formula and a short note on monotonic time.</pre></div><div class="step step-tail">  <div class="step-head">    <span class="step-idx">#11</span>    <span class="pill pill-tail">Tail</span>    <span class="step-tok">40 tok</span>    <span class="step-reason">post-convergence re-check (after step 4)</span>  </div>  <pre class="step-text">Wait, should I write out a whole distributed Redis implementation too? No, the prompt explicitly asked for in-memory.</pre></div><div class="step step-tail">  <div class="step-head">    <span class="step-idx">#12</span>    <span class="pill pill-tail">Tail</span>    <span class="step-tok">27 tok</span>    <span class="step-reason">post-convergence tail (after step 4)</span>  </div>  <pre class="step-text">Alright, all constraints are satisfied and I can present the clean summary now.</pre></div><div class="answer-box"><div class="answer-label">Final answer preview (82 est. tok)</div><div class="answer-text">Use a **token bucket** with **capacity = 20** (burst) and **refill rate = 10 requests/sec** (sustained). On each request, add `elapsed * 10` using a monotonic clock (capped at 20), consume 1 token if available, and ot...</div></div></div></details>
+<details class="trace-card" open>  <summary>    <div class="trace-title-row">      <span class="trace-id">loop_sql_join</span>      <span class="trace-model">deepseek-r1:8b</span>      <span class="badge badge-pass">PASS</span>      <span class="trace-waste">45.8% waste (165/360 tok)</span>    </div>    <div class="mini-bar"><span style="width:54.17%;background:#3fb950"></span><span style="width:0.00%;background:#d29922"></span><span style="width:45.83%;background:#f85149"></span><span style="width:0.00%;background:#6e7681"></span></div>    <div class="trace-sub">      Useful 195 · Hedge 0 · Loop 165 · Tail 0 ·       Convergence: step 9 (360 tok) · Token source: eval_count    </div>  </summary>  <div class="trace-body"><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#1</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">41 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">The query needs all customers from the customers table even when they have zero rows in the orders table.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#2</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">38 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">An INNER JOIN drops unmatched rows from customers because no matching customer_id exists in orders.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#3</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">41 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">A LEFT JOIN keeps every row from the left customers table and populates NULL for unmatched order columns.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#4</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">44 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">If we use LEFT JOIN customers to orders on customer_id, unmatched customers stay visible with NULL order columns.</pre></div><div class="step step-loop">  <div class="step-head">    <span class="step-idx">#5</span>    <span class="pill pill-loop">Loop</span>    <span class="step-tok">41 tok</span>    <span class="step-reason">exact repeat of step 3</span>  </div>  <pre class="step-text">A LEFT JOIN keeps every row from the left customers table and populates NULL for unmatched order columns.</pre></div><div class="step step-loop">  <div class="step-head">    <span class="step-idx">#6</span>    <span class="pill pill-loop">Loop</span>    <span class="step-tok">41 tok</span>    <span class="step-reason">91% token overlap with step 2</span>  </div>  <pre class="step-text">Because INNER JOIN drops unmatched rows from customers whenever no matching customer_id exists in orders.</pre></div><div class="step step-loop">  <div class="step-head">    <span class="step-idx">#7</span>    <span class="pill pill-loop">Loop</span>    <span class="step-tok">39 tok</span>    <span class="step-reason">85% token overlap with step 3</span>  </div>  <pre class="step-text">A LEFT JOIN keeps every row from the left customers table and fills NULL for unmatched order columns.</pre></div><div class="step step-loop">  <div class="step-head">    <span class="step-idx">#8</span>    <span class="pill pill-loop">Loop</span>    <span class="step-tok">44 tok</span>    <span class="step-reason">71% token overlap with step 3</span>  </div>  <pre class="step-text">Wait, so we keep every row from the left customers table using LEFT JOIN and get NULL for unmatched order columns.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#9</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">31 tok</span>    <span class="step-reason">converged on final answer</span>  </div>  <pre class="step-text">Therefore we should use LEFT JOIN and return customers with NULL order columns.</pre></div><div class="conv-line"><span>CONVERGED HERE · step 9 · 360 tokens spent</span></div><div class="answer-box"><div class="answer-label">Final answer preview (60 est. tok)</div><div class="answer-text">Use a `LEFT JOIN` from `customers` to `orders` on `customer_id`. Unlike `INNER JOIN`, it keeps customers with no orders and returns `NULL` for order columns.</div></div></div></details>
+<details class="trace-card" open>  <summary>    <div class="trace-title-row">      <span class="trace-id">mixed_json_parser</span>      <span class="trace-model">qwq:32b</span>      <span class="badge badge-fail">FAIL</span>      <span class="trace-waste">38.1% waste (69/181 tok)</span>    </div>    <div class="mini-bar"><span style="width:61.88%;background:#3fb950"></span><span style="width:23.76%;background:#d29922"></span><span style="width:0.00%;background:#f85149"></span><span style="width:14.36%;background:#6e7681"></span></div>    <div class="trace-sub">      Useful 112 · Hedge 43 · Loop 0 · Tail 26 ·       Convergence: step 4 (155 tok) · Token source: eval_count    </div>  </summary>  <div class="trace-body"><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#1</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">34 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">We need to extract all email fields from a JSON Lines file without loading the entire file into memory.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#2</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">42 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">Stream the file line by line with a context manager, parse each non-empty line via json.loads, and yield record.get(&#x27;email&#x27;).</pre></div><div class="step step-hedge">  <div class="step-head">    <span class="step-idx">#3</span>    <span class="pill pill-hedge">Hedge</span>    <span class="step-tok">43 tok</span>    <span class="step-reason">leading hedge &#x27;wait&#x27;</span>  </div>  <pre class="step-text">Wait, what if a line contains trailing whitespace or is blank? Strip each line and skip empty strings before calling json.loads.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#4</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">36 tok</span>    <span class="step-reason">converged on final answer</span>  </div>  <pre class="step-text">Therefore the answer is to iterate line by line and call json.loads on each non-empty line to extract email.</pre></div><div class="conv-line"><span>CONVERGED HERE · step 4 · 155 tokens spent</span></div><div class="step step-tail">  <div class="step-head">    <span class="step-idx">#5</span>    <span class="pill pill-tail">Tail</span>    <span class="step-tok">26 tok</span>    <span class="step-reason">post-convergence tail (after step 4)</span>  </div>  <pre class="step-text">This stays O(1) in line-buffer memory and handles multi-gigabyte files cleanly.</pre></div><div class="answer-box"><div class="answer-label">Final answer preview (34 est. tok)</div><div class="answer-text">Stream the file line by line and call `json.loads` on each non-empty line, reading `record.get(&quot;email&quot;)`.</div></div></div></details>
+<details class="trace-card" open>  <summary>    <div class="trace-title-row">      <span class="trace-id">clean_fibonacci</span>      <span class="trace-model">qwen3:8b</span>      <span class="badge badge-pass">PASS</span>      <span class="trace-waste">0.0% waste (0/120 tok)</span>    </div>    <div class="mini-bar"><span style="width:100.00%;background:#3fb950"></span><span style="width:0.00%;background:#d29922"></span><span style="width:0.00%;background:#f85149"></span><span style="width:0.00%;background:#6e7681"></span></div>    <div class="trace-sub">      Useful 120 · Hedge 0 · Loop 0 · Tail 0 ·       Convergence: step 4 (120 tok) · Token source: eval_count    </div>  </summary>  <div class="trace-body"><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#1</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">36 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">We need the 10th Fibonacci number using 0-indexed standard numbering (F0=0, F1=1).</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#2</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">34 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">Compute iteratively: F2=1, F3=2, F4=3, F5=5, F6=8, F7=13, F8=21, F9=34, F10=55.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#3</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">36 tok</span>    <span class="step-reason">new reasoning step</span>  </div>  <pre class="step-text">No recursion overflow risk with two rolling variables in O(n) time and O(1) space.</pre></div><div class="step step-useful">  <div class="step-head">    <span class="step-idx">#4</span>    <span class="pill pill-useful">Useful</span>    <span class="step-tok">14 tok</span>    <span class="step-reason">converged on final answer</span>  </div>  <pre class="step-text">Therefore the final answer is 55.</pre></div><div class="conv-line"><span>CONVERGED HERE · step 4 · 120 tokens spent</span></div><div class="answer-box"><div class="answer-label">Final answer preview (28 est. tok)</div><div class="answer-text">The 10th Fibonacci number (with F(0) = 0, F(1) = 1) is **55**.</div></div></div></details>
+
+    <footer>Generated locally by think-trim · no network requests · standalone HTML</footer>
+  </div>
+</body>
+</html>
