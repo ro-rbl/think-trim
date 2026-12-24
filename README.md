@@ -140,4 +140,5 @@ python3 -m unittest discover -s tests -t . -v
 ## Related Zero-Dep Local AI Tools
 - **[sleep-scale](https://github.com/ro-rbl/sleep-scale)** — Local Ollama test-time compute scaling harness (20 Python tasks, 6 strategies, best-draft critic loop).
 - **[mcp-diet](https://github.com/ro-rbl/mcp-diet)** — Audit MCP server token-tax receipts, bloat/overlap flags, and context savings 100% locally.
+- **[cite-or-die](https://github.com/ro-rbl/cite-or-die)** — Local private PDF & records researcher enforcing deterministic verbatim quote verification.
 - **License:** [MIT](LICENSE)
